@@ -256,6 +256,7 @@ void ide_init(u32 BAR0, u32 BAR1, u32 BAR2, u32 BAR3, u32 BAR4) {
                 drive->read = ide_drives_read;
                 drive->write = ide_drives_write;
                 drive->sector_size = ide_devices[i].SectorSize;
+                drive->size_in_sectors = ide_devices[i].Size;
                 register_kdrive(drive);
             }
 

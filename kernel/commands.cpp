@@ -68,6 +68,7 @@ static Command commands[] = {
     { "write",        cmd_write        },
     { "runelf",       cmd_runelf       },
     { "cd",           cmd_cd           },
+    { "lsblk",        cmd_lsblk        },
     // --- network ---
     { "ping",         cmd_ping         },
     // --- proccess ---
@@ -105,7 +106,7 @@ static const char* help_lines[] = {
     "gk          - GK scripting language (demo)",
     "gk <file>   - Run a .gk script from the FS",
     "",
-    "--- FAT32 Filesystem ---",
+    "--- Filesystem ---",
     "fsmount     - Mount the FAT32 data disk (fat32.img)",
     "ls          - List files in root directory",
     "cat         - Read and display a file",
@@ -121,6 +122,7 @@ static const char* help_lines[] = {
     "showdrives  - Show the connected drives",
     "mounts      - Show the mount points",
     "cd          - Change directory",
+    "lsblk       - Show the partitions of a drive",
     "",
     "--- Network ---",
     "ping <ip>   - Ping an IP address (e.g. ping 10.0.2.2)",
@@ -844,6 +846,27 @@ static void cmd_cd(u8 color) {
     strcpy(actual_path.path, (char*)path);
     actual_path.inode = inode;
     printf("\n");
+}
+
+static void cmd_lsblk(u8 color) {
+    struct kdrive* drive = NULL;
+    u8 name[64];
+
+    printf("\nEnter the drive's name: ");
+    input(name, 64, color);
+    printf("\n");
+
+    for (int i = 0; i < 32; i++)
+        if ((drive = get_kdrive(i)))
+            if (strcmp(drive->sysname, (char*)name) == 0)
+                break;
+    if (!drive) {
+        printf("There is no such drive with that name\n");
+        return;
+    }
+
+    for (int i = 0; i < drive->partitions.count; i++)
+        printf("%s, size: %llu, flags: %x\n", drive->partitions.partitions[i].sysname, drive->partitions.partitions[i].size * drive->sector_size, drive->partitions.partitions[i].flags);
 }
 
 static int streq(unsigned char *a, char *b) {

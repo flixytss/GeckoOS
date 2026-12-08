@@ -58,6 +58,12 @@ bool cpu_has_x2apic()
 // lapic id for writing to ioapic x2apic
 u32 lapic_get_id(void) { return (lapic_read(LAPIC_REG_ID) >> 24) & 0xFF; }
 
+static irqstatus_t lapic_timer_handler(registers_t *_, void* arg) {
+    lapic_timer_tick++;
+
+    return IRQ_HANDLED;
+}
+
 // getting the lapic id with msr this wat for the v1 apic
 u32 lapic_get_id_msr(void)
 {
@@ -86,7 +92,7 @@ void lapic_timer_start(void)
     // Set initial count
     lapic_write(LAPIC_REG_TIMER_ICR, 0x100000);
 
-    irq_install_handler(48, lapic_timer_handler, 0);
+    irq_install_handler(16, lapic_timer_handler, NULL, 0);
 }
 
 volatile u64 lapic_timer_tick = 0;
@@ -97,9 +103,6 @@ void lapic_timer_wait(u64 ticks) {
     while (lapic_timer_tick < eticks) pause();
 }
 // works finally
-void lapic_timer_handler(registers_t *_) {
-    lapic_timer_tick++;
-}
 void cpu_set_apic_base(u64 apic)
 {
     u64 value;

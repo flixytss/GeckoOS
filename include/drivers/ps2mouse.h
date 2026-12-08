@@ -42,8 +42,6 @@ typedef struct {
 
 // intializes the mouse
 void mouse_init();
-// the handler to be attached at irq 12
-void mouse_handler(registers_t *r);
 
 typedef void (*mouse_event_callback)(mouse_event_data_t md);
 

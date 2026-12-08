@@ -7,14 +7,16 @@
 
 volatile u64 pit_timer;
 
-static void timer_irq(registers_t* _) {
+static irqstatus_t timer_irq(registers_t* _, void* arg) {
     pit_timer++;
 
     switch_task();
+
+    return IRQ_HANDLED;
 }
 
 void start_pit_timer(u32 frequency) {
-    irq_install_handler(0, timer_irq, 0);
+    irq_install_handler(0, timer_irq, NULL, 0);
 
     u32 divisor = 1193180 / frequency;
 

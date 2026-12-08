@@ -49,6 +49,7 @@ static void cmd_runelf(u8 color);
 static void cmd_showdrives(u8 color);
 static void cmd_mounts(u8 color);
 static void cmd_cd(u8 color);
+static void cmd_lsblk(u8 color);
 
 // Network
 static void cmd_ping(u8 color);

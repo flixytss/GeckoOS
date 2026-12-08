@@ -1,4 +1,3 @@
-
 #include <drivers/clock/lapic.h>
 #include <drivers/ps2mouse.h>
 #include <drivers/ps2.h>
@@ -97,7 +96,7 @@ void print_mouse_info()
 }
 static u8 mouse_cycle = 0;
 static u8 mouse_byte[4];
-void mouse_handler(registers_t *r)
+static irqstatus_t mouse_handler(registers_t *r, void* _)
 {
     static u8 mouse_cycle = 0;
     static char mouse_byte[4];
@@ -108,16 +107,16 @@ void mouse_handler(registers_t *r)
         get_mouse_status(mouse_byte[0], &g_status);
         mouse_cycle++;
 
-        return;
+        return IRQ_HANDLED;
     case 1: {
         mouse_byte[1] = mouse_read();
         mouse_cycle++;
-        return;
+        return IRQ_HANDLED;
     }
     case 2: {
         mouse_byte[2] = mouse_read();
         mouse_cycle++;
-        return;
+        return IRQ_HANDLED;
     }
     case 3: {
         mouse_byte[3] = mouse_read();
@@ -159,7 +158,8 @@ void mouse_handler(registers_t *r)
     } else {
         printf("No callback registered\n");
     }
-    lapic_write(LAPIC_REG_EOI, 0);
+
+    return IRQ_HANDLED;
 }
 
 /**
@@ -302,7 +302,7 @@ void mouse_init()
     }
 
     // set mouse handler
-    irq_install_handler(12, mouse_handler,0);
+    irq_install_handler(12, mouse_handler, NULL,0);
 }
 
 void register_mouse_callback(mouse_event_callback callback)

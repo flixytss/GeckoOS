@@ -100,7 +100,7 @@ static void tx_init(void) {
 
 static volatile int rx_pending = 0;
 
-static void e1000_irq_handler(registers_t *regs) {
+static irqstatus_t e1000_irq_handler(registers_t *regs, void* arg) {
     (void)regs;
     u32 icr = e1000_read(E1000_ICR);
 
@@ -112,6 +112,8 @@ static void e1000_irq_handler(registers_t *regs) {
     if (icr & (E1000_ICR_RXT0 | E1000_ICR_RXO)) {
         rx_pending = 1;
     }
+
+    return IRQ_HANDLED;
 }
 
 int e1000_init(struct pci_dev* dev) {
@@ -195,7 +197,7 @@ int e1000_init(struct pci_dev* dev) {
         E1000_ICR_LSC  |
         E1000_ICR_RXO);
 
-    irq_install_handler(dev->get_intline(dev), e1000_irq_handler, 0x9);
+    irq_install_handler(dev->get_intline(dev), e1000_irq_handler, NULL, 0x9);
 
     #ifdef DEBUG
         printf("  e1000: init done\n");

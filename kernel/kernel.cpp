@@ -153,8 +153,8 @@ static struct partition* choose_main_partition(struct kdrive* drive) {
 
         if ((comparation->size > partition->size))
             if (!(comparation->flags & PARTITION_FLAG_READ_ONLY) || (comparation->flags & PARTITION_FLAG_FORCE_WRITING))
-                    if (comparation->fs)
-                        partition = comparation;
+                if (comparation->fs)
+                    partition = comparation;
     }
 
     return partition;

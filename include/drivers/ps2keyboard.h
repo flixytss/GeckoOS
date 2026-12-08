@@ -34,7 +34,6 @@ scancode_t ps2_kb_wfi();
 void set_layout(KeyboardLayout layout);
 //installs the handler on it s port on pic so we get interupts each time a key is pressed
 void keyboard_install();
-void keyboard_handler(registers_t* r);
 
 extern char ScASCII[128];
 extern char ScASCII_UPPER[128];

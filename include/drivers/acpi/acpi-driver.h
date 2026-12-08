@@ -151,8 +151,8 @@ struct acpi {
     acpi_fadt_t* fadt;
     struct madt_iso* isos[10];
     
-    void* acpi_lapic_base;
-    void* acpi_ioapic_base;
+    u64 acpi_lapic_base;
+    u64 acpi_ioapic_base;
 };
 
 struct acpi* acpi_init();

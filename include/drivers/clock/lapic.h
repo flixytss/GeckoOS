@@ -49,6 +49,5 @@ void lapic_write(u32 reg, u32 value);
 u32 lapic_read(u32 reg);
 void lapic_timer_start(void);
 extern volatile u64 lapic_timer_tick;
-void lapic_timer_handler(registers_t *regs);
 
 void lapic_timer_wait(u64 ticks);

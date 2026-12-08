@@ -83,9 +83,7 @@ void ps2_kb_init()
 // Im getting tired of writing these dumb comments that nobody reads.
 // I read them...
 
-// you can make someone's day better just leaving those easter eggs :)
-
-void keyboard_handler(registers_t *r)
+static irqstatus_t keyboard_handler(registers_t *_, void* arg)
 {
     // listen to the key port
     u8 scancode = inb(PS2_DATA_PORT);
@@ -93,16 +91,10 @@ void keyboard_handler(registers_t *r)
     last_scancode = scancode;
     kb_ready      = 1;
 
-    set_layout(PS2_LAYOUTS[0]);
-    if (actual_input) {
-        #ifdef DEBUG
-            printf("\nSwitched to PS2 Keyboard\n");
-        #endif
-        actual_input = 0; // ps2 keyboard
-    }
+    return IRQ_HANDLED;
 }
 // installing the handler of the pic
 void keyboard_install()
 {
-    irq_install_handler(1, keyboard_handler, 0);
+    irq_install_handler(1, keyboard_handler, NULL, 0);
 }

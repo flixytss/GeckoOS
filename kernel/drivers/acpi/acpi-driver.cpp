@@ -155,7 +155,7 @@ static int parse_madt_entries(struct acpi* acpi)
         return 0;
 
     // Map LAPIC base
-    acpi->acpi_lapic_base = (void*)(size_t)acpi->madt->lapic_addr;
+    acpi->acpi_lapic_base = acpi->madt->lapic_addr;
 
     #ifdef DEBUG
         dprintf("lapic is at %p\n", acpi->acpi_lapic_base);
@@ -177,7 +177,7 @@ static int parse_madt_entries(struct acpi* acpi)
         switch (h->type) {
             case 1: { // IOAPIC
                 struct madt_ioapic *io = (struct madt_ioapic *)ptr;
-                acpi->acpi_ioapic_base = (void*)(size_t)io->addr;
+                acpi->acpi_ioapic_base = io->addr;
 #ifdef DEBUG
                         dprintf("ioapic found; {addr: %p, gsi_base: %u}\n", acpi->acpi_ioapic_base, io->gsi_base);
 #endif
