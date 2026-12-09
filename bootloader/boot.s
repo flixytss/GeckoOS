@@ -84,7 +84,7 @@ times 510 - ($ - $$) db 0
 dw 0xAA55 ; Boot signature
 
 gdt_start: ; GDT
-gdt_null:
+gdt_static_cast<pte_t*>(nullptr):
 	dq	0x0
 gdt_code:
 	dw	0xFFFF

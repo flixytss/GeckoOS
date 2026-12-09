@@ -48,7 +48,7 @@ kernel_stack_top:
 section .data
 align 8
 gdt64_start:
-    dq 0                    ; null descriptor
+    dq 0                    ; static_cast<pte_t*>(nullptr) descriptor
 gdt64_code:
     dq 0x00AF9A000000FFFF   ; 64-bit code: L=1, P=1, DPL=0
 gdt64_data:
