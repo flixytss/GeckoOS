@@ -23,7 +23,7 @@
 #   ifdef ACPI_ENABLED
 #       include <drivers/acpi/acpi.h>
 #   endif
-    #include <drivers/serial.h>
+#   include <drivers/serial.h>
 #endif
 
 #define GECKO_VERSION "26.03"

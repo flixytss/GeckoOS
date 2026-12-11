@@ -186,13 +186,13 @@ static int load_gpt_parameters(struct kdrive *drive) {
 				#endif
 			#endif
 
-			npf_snprintf(sysname, 10, "gp%x", disk_partitions_count); // GPT Partition
+			npf_snprintf(sysname, 10, "gp%x", disk_partitions_count); // gp = GPT Partition
 			partition_pointer->sysname = strdup(sysname);
 			disk_partitions_count++;
 		}
 	}
 	if (disk_partitions_count == 0) { // GPT disk dosen't have partitions, use the whole disk
-		npf_snprintf(sysname, 10, "gwp%x", disk_partitions_count); // Partition Whole Partition
+		npf_snprintf(sysname, 10, "gwp%x", disk_partitions_count); // gwp = GPT Whole Partition
 		disk_partitions[0].sysname = strdup(sysname);
 		disk_partitions[0].size = drive->size_in_sectors;
 		disk_partitions[0].lba = 34; // After the partitions
@@ -236,7 +236,7 @@ static int load_mbr_parameters(struct kdrive *drive) {
 		p->lba  = partition.lba;
 		p->size = partition.size;
 
-		npf_snprintf(sysname, 10, "mp%x", i);
+		npf_snprintf(sysname, 10, "mp%x", i); // mp = MBR Partition
 		p->sysname = strdup(sysname);
 	}
 
@@ -245,7 +245,7 @@ static int load_mbr_parameters(struct kdrive *drive) {
 
 		drive->partitions.partitions[0].lba  = 0;
 		drive->partitions.partitions[0].size = drive->size_in_sectors;
-		drive->partitions.partitions[0].sysname = strdup("mwp0"); // MBR Whole Partition
+		drive->partitions.partitions[0].sysname = strdup("mwp0"); // mwp = MBR Whole Partition
 	}
 
 	return 0;
@@ -262,9 +262,9 @@ static int load_raw_parameters(struct kdrive *drive) {
 
 	drive->partitions.partitions[0].lba  = 0;
 	drive->partitions.partitions[0].size = drive->size_in_sectors;
-	drive->partitions.partitions[0].sysname = strdup("rwp0");
+	drive->partitions.partitions[0].sysname = strdup("rwp0"); // rwp = RAW Whole Partition
 
-	npf_snprintf(sysname, 10, "rp%x", 0); // RAW Partition
+	npf_snprintf(sysname, 10, "rp%x", 0); // rp = RAW Partition
 	drive->partitions.partitions[0].sysname = strdup(sysname);
 	drive->partitions.count++;
 
