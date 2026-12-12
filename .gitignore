@@ -16,3 +16,4 @@ Assets/test_elf/test_elf
 server/files
 __pycache__/
 *.pyc
+.asm-lsp.toml

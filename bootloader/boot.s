@@ -41,7 +41,7 @@ boot_2:
 	; Setting up stack
 	mov	esp, 0x900000 ; What would happen if the device dosen't have more than 9 mb of ram
 
-	jmp	0x8:protected_mode_exec	
+	jmp	0x8:protected_mode_exec
 
 BOOT_DRIVE	db 0x0
 

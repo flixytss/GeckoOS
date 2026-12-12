@@ -34,6 +34,8 @@ typedef struct {
     pte_t entries[PT_ENTRIES];
 } __attribute__((aligned(4096))) page_table_t;
 
+#define phys_to_virt(addr) (addr + VIRT)
+
 static inline u64 pte_get_phys(pte_t e)   { return e & PTE_ADDR_MASK; }
 static inline bool     pte_is_present(pte_t e) { return (e & PTE_PRESENT) != 0; }
 
@@ -58,5 +60,7 @@ int mmio_unmap(u64 virt, u64 size);
 void page_fault(registers_t* regs);
 // Allocates a page table
 page_table_t *alloc_table(void);
+
+void make_user(u64 vaddr);
 
 #define DO_PAGE_FAULT() (*((u8*)0xA00000000) = 0)

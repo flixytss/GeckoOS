@@ -43,6 +43,7 @@ section .bss
 align 16
 kernel_stack_bottom:
     resb 65536
+global kernel_stack_top
 kernel_stack_top:
 
 section .data
@@ -53,13 +54,6 @@ gdt64_code:
     dq 0x00AF9A000000FFFF   ; 64-bit code: L=1, P=1, DPL=0
 gdt64_data:
     dq 0x00CF92000000FFFF   ; 64-bit data: P=1, DPL=0
-gdt64_user_data:
-    dq 0x00CF92000000FFFF
-gdt64_user_code:
-    dq 0x3FFFC000007D7D00
-gdt64_tss:
-    dq 0
-    dq 0
 gdt64_end:
 
 gdt64_ptr:
@@ -112,7 +106,7 @@ multiboot2_entry:
     or  eax, 0x3
     mov [pdpt_table_lo], eax
 
-    ; PDPT_HI[510] --> pd_table 
+    ; PDPT_HI[510] --> pd_table
     mov eax, pd_table
     or  eax, 0x3
     mov dword [pdpt_table_hi + 510*8], eax
@@ -180,55 +174,6 @@ long_mode_entry:
     mov ss, ax
 
     mov rsp, kernel_stack_top
-
-    ; Setting the tss entry in the gdt, asked chatgpt some questions about this (I'm not that good with pure ASM)
-
-    ; Putting the limit
-    mov rax, 103
-    mov byte [gdt64_tss], al
-    shr rax, 8
-    mov byte [gdt64_tss + 1], al
-    mov rax, 103
-    shr rax, 16
-    mov byte [gdt64_tss + 6], al
-
-    ; Putting the base
-    mov rax, global_tss
-    mov byte [gdt64_tss + 2], al
-    shr eax, 8
-    mov byte [gdt64_tss + 3], al
-    mov rax, global_tss
-    shr eax, 16
-    mov byte [gdt64_tss + 4], al
-    mov rax, global_tss
-    shr eax, 24
-    mov byte [gdt64_tss + 7], al
-    mov rax, global_tss
-    shr rax, 32
-    mov dword [gdt64_tss + 8], eax
-    mov dword [gdt64_tss + 12], 0
-
-    push rdi
-    mov edi, gdt64_tss + 8
-    mov ecx, 2
-    xor eax, eax
-    rep stosd
-    pop rdi
-
-    ; Putting access byte
-    mov byte [gdt64_tss + 5], 0x89
-
-    ; Putting flag
-    mov rax, 0x0
-    or byte [gdt64_tss + 6], al
-
-    ; Enabling TSS
-    mov rax, kernel_stack_top
-    mov [global_tss + 4], rax
-    mov ax, 104
-    mov word [global_tss + 102], ax
-    mov ax, 0x0028
-    ltr ax
 
     mov rax, cr4
     or  rax, (1 << 9) | (1 << 10)

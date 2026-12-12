@@ -2,7 +2,7 @@
 
 #include <sys/types.h>
 
-typedef struct TSSStruct {
+struct tss {
     u32 reserved0;
     u64 rsp0;
     u64 rsp1;
@@ -18,7 +18,7 @@ typedef struct TSSStruct {
     u64 reserved2;
     u16 reserved3;
     u16 iopb;
-} __attribute__((packed)) TSSStruct_t;
+} __attribute__((packed));
 
-extern TSSStruct_t global_tss;
-// unsigned char tss_size = sizeof(global_tss);
+void init_tss();
+extern void load_tss();

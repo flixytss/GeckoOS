@@ -1,3 +1,4 @@
+#define KERNEL_ADDRESS 0x100000
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -14,7 +15,7 @@ static inline void outw(u16 port, u16 val) {
 static inline u8 inb(u16 port) {
     u8 ret;
     asm volatile ("inb %1, %0" : "=a"(ret) : "Nd"(port));
-    return ret; 
+    return ret;
 }
 
 static inline u16 inw(u16 port) {
@@ -36,16 +37,18 @@ typedef struct mbr_partition_t mbr_t[4];
 
 void _entry()
 {
-	u16 *mem = (void*)0x100000;
-	void (*jmp)(void) = (void*)0x100000;
+	u16 *mem = (void*)KERNEL_ADDRESS;
+	void (*jmp)(void) = (void*)mem;
+
 	// read kernel
 	while (inb(0x1F7) & 0x80);
 	outb(0x1F6, 0xE0);
-	outb(0x1F2, 0); //256 sectors
-	outb(0x1F3, 16); //8kb is bootloader
+	outb(0x1F2, 0); // 256 sectors
+	outb(0x1F3, 16); // 8kb is bootloader
 	outb(0x1F4, 0);
 	outb(0x1F5, 0);
 	outb(0x1F7, 0x20);
+
 	while (inb(0x1F7) & 0x80);
 	for (int s = 0; s < 256; s++)
 	{

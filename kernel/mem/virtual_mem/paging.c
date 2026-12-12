@@ -128,7 +128,7 @@ bool vmm_init(void)
     u64 kernel_phys = 0x100000;
     for (u64 off = 0; off < 0x400000; off += PAGE_SIZE) {
         if (!vmm_map(pml4, kernel_phys + off, VIRT + off,
-                     PTE_PRESENT | PTE_WRITABLE))
+                     PTE_PRESENT | PTE_WRITABLE | PTE_USER))
             return false;
     }
 
@@ -174,8 +174,22 @@ int mmio_unmap(u64 virt, u64 size) {
     return 0;
 }
 
-// Panic (Page fault)
+void make_user(u64 vaddr) {
+    u64 cr3;
+    asm volatile("mov %%cr3, %0" : "=r"(cr3));
+    u64 *table = (u64*)phys_to_virt(cr3 & PTE_ADDR_MASK);
 
+    for (int shift = 39; shift >= 12; shift -= 9) {
+        u64 *e = &table[(vaddr >> shift) & 0x1FF];
+        if (!(*e & PTE_PRESENT)) return;
+        *e |= PTE_USER;
+        if (shift == 12 || (*e & PTE_HUGE)) break;
+        table = (u64*)phys_to_virt(*e & PTE_ADDR_MASK);
+    }
+    asm volatile("invlpg (%0)" :: "r"(vaddr) : "memory");
+}
+
+// Panic (Page fault)
 void page_fault(registers_t* regs) {
     u64 cr2;
     asm volatile("movq %%cr2, %0" : "=r" (cr2));
@@ -185,17 +199,17 @@ void page_fault(registers_t* regs) {
     int us = regs->err_code & 0x4;           // Processor was in user-mode?
     int reserved = regs->err_code & 0x8;     // Overwritten CPU-reserved bits of page entry?
     int id = regs->err_code & 0x10;          // Caused by an instruction fetch?
-    ((void)id);
 
     set_printf_color(VGA_COLOR_LIGHT_BLUE);
 
-    printf("Page fault! ( ");
+    printf("Page fault! ( 0x%llx: ", regs->err_code);
 
     if (present) printf("protection-violation ");
     else printf("not-present ");
     if (rw) printf("write ");
     else printf("read ");
     if (us) printf("user-mode ");
+    if (id) printf("instruction-fetch ");
     if (reserved) printf("reserved ");
 
     printf(") at ");

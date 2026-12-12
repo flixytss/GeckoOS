@@ -1,5 +1,8 @@
+#include "arch/x86_64/gdt.h"
+#include "arch/x86_64/tss.h"
 #include "drivers/drives.h"
 #include "fs/fs.h"
+#include "gk/io.h"
 #include <drivers/acpi/acpi-driver.h>
 #include <drivers/clock/lapic.h>
 #include <drivers/ps2.h>
@@ -95,7 +98,9 @@ __attribute__((section(".text.entry"))) void _entry(u64 mbi) {
     has_apic = cpu_has_apic();
     global_acpi = acpi_init();
 
+    init_gdt();
     init_idt();
+    init_tss();
     irq_install();
 
     if (has_apic) {
@@ -194,6 +199,12 @@ static struct partition* choose_main_partition(struct kdrive* drive) {
 
     return partition;
 }
+
+void test_user_function() {
+    for(;;);
+}
+
+extern void jump_usermode(u64 func, u64 stack);
 
 void kmain() {
     init_partitions();
