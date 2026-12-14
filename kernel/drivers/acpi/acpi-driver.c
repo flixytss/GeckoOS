@@ -11,6 +11,7 @@
 #include <arch/x86_64/irq.h>
 #include <drivers/clock/pit.h>
 #include <drivers/clock/hpet.h>
+#include <drivers/clock/clock.h>
 
 struct acpi* global_acpi;
 
@@ -360,7 +361,7 @@ int acpi_enable(struct acpi* acpi) {
     // Activate ACPI
     outb(acpi->fadt->smiCommandPort, acpi->fadt->acpiEnable);
 
-    pit_timer_wait_ms(PITHZ * 3); // PITHZ * n: is the formula to get 3 seconds
+    sleep(clock_get_freq() * 3); // PITHZ * n: is the formula to get 3 seconds
     while (!(inw(acpi->fadt->pm1aControlBlk) & 1)) halt();
 
     // irq_install_handler(acpi->fadt->sciInterrupt, acpi_irq_handler, 0);

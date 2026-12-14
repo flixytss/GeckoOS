@@ -4,7 +4,6 @@
 #include <drivers/ps2mouse.h>
 #include <sys/types.h>
 #include <terminal/terminal.h>
-#include <drivers/input.h>
 #include <drivers/serial.h>
 
 extern u64 g_fb_addr;
@@ -136,7 +135,7 @@ void putchar(char c, u8 color)
             /* Blank the rest of this history row so render_viewport is clean */
             for (u32 k = cursor_x; k < fb_cols && k < VGA_TEXT_WIDTH; k++)
                 console_history[total_lines][k] = vga_entry(' ', color);
-            
+
             cursor_x = 0;
             next_line(color);
 
@@ -162,7 +161,7 @@ void putchar(char c, u8 color)
         default: {
             if (cursor_x < VGA_TEXT_WIDTH)
                 console_history[total_lines][cursor_x] = vga_entry(c, color);
-            
+
             cursor_x++;
         }
     }
@@ -296,7 +295,7 @@ void input(unsigned char *buff, size_t buffer_size, u8 color)
     unsigned char saved_input[512];
 
     while (true) {
-        scancode_t sc = get_scancode();
+        scancode_t sc = ps2_kb_wfi();
 
         if (sc & 0x80)
             continue;

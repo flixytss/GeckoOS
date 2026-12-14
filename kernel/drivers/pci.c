@@ -1,6 +1,5 @@
-#include <drivers/interfaces/uhci.h>
 #include <drivers/mass_storage_controller/ahci.h>
-#include <drivers/ide.h>
+#include <drivers/drive/ide.h>
 #include <drivers/usb/host/uhci-hcd.h>
 #include <drivers/pci.h>
 #include <drivers/e1000.h>

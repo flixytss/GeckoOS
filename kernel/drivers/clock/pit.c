@@ -1,9 +1,12 @@
+#include <mem/mmu.h>
 #include <drivers/clock/pit.h>
 #include <gk/io.h>
 #include <arch/x86_64/irq.h>
 #include <scheduler/process.h>
 #include <sys/types.h>
 #include <terminal/printf.h>
+#include <drivers/clock/clock.h>
+#include <sys/std.h>
 
 volatile u64 pit_timer;
 
@@ -13,7 +16,34 @@ static void timer_irq(registers_t* _) {
     switch_task();
 }
 
+static void disable() {
+    irq_uninstall_handler(0, 0);
+}
+static void enable() {
+    irq_install_handler(0, timer_irq, 0);
+}
+static u64 get() {
+    return pit_timer;
+}
+
+static void slems(u64 ms) { /* PITHZ is 1s */
+    u64 eticks = pit_timer + ms;
+
+    while(pit_timer < eticks)
+        halt();
+}
+
+
 void start_pit_timer(u32 frequency) {
+    struct clock* clock = kmalloc(sizeof(struct clock));
+    clock->freq = frequency;
+    clock->disable = disable;
+    clock->enable = enable;
+    clock->get_count = get;
+    clock->sleep = slems;
+    clock->name = strdup("pit");
+    set_root_clock(clock);
+
     irq_install_handler(0, timer_irq, 0);
 
     u32 divisor = 1193180 / frequency;
@@ -42,11 +72,4 @@ unsigned read_pit_count(void) {
 	if (flags & 0x200) sti();
 
 	return count;
-}
-
-void pit_timer_wait_ms(u32 ms) { /* PITHZ is 1s */
-    u64 eticks = pit_timer + ms;
-
-    while(pit_timer < eticks)
-        halt();
 }

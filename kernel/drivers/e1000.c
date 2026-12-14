@@ -6,7 +6,7 @@
 #include <sys/std.h>
 #include <drivers/vga.h>
 #include <terminal/printf.h>
-#include <drivers/clock/pit.h>
+#include <drivers/clock/clock.h>
 
 #define E1000_BAR 0
 
@@ -149,7 +149,7 @@ int e1000_init(struct pci_dev* dev) {
     e1000_write(E1000_CTRL, e1000_read(E1000_CTRL) | E1000_CTRL_RST);
 
     int timeout = 200;
-    while (e1000_read(E1000_CTRL) & E1000_CTRL_RST && --timeout) pit_timer_wait_ms(1);
+    while (e1000_read(E1000_CTRL) & E1000_CTRL_RST && --timeout) sleep(1);
     if (!timeout) {
         printf("e1000: reset timed out\n");
         return -PCI_ERRNO_TIMEOUT;

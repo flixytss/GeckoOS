@@ -2,7 +2,6 @@
 
 // PS/2 keyboard driver
 
-#include <drivers/input.h>
 #include <drivers/ps2.h>
 #include <drivers/ps2keyboard.h>
 #include <arch/x86_64/irq.h>
@@ -16,6 +15,7 @@
 volatile int kb_ready = 0;
 // what was the last key pressED
 // Key State (what control keys are pressed currently)
+u8 last_scancode;
 
 void process_keypress(scancode_t sc)
 {
@@ -44,10 +44,7 @@ scancode_t ps2_kb_wfi()
 
     // halts the process while kb is not ready hlt gets waken up by any
     // interrupt including the timer
-    while (!kb_ready) {
-        if (actual_input != 0) return 0;
-        asm volatile("hlt");
-    }
+    while (!kb_ready) halt();
     // sets ready to false
     kb_ready = 0;
     // sets the current scancode the last scancode
@@ -94,12 +91,6 @@ void keyboard_handler(registers_t *r)
     kb_ready      = 1;
 
     set_layout(PS2_LAYOUTS[0]);
-    if (actual_input) {
-        #ifdef DEBUG
-            printf("\nSwitched to PS2 Keyboard\n");
-        #endif
-        actual_input = 0; // ps2 keyboard
-    }
 }
 // installing the handler of the pic
 void keyboard_install()

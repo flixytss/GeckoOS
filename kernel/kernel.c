@@ -1,8 +1,8 @@
-#include "arch/x86_64/gdt.h"
-#include "arch/x86_64/tss.h"
-#include "drivers/drives.h"
-#include "fs/fs.h"
-#include "gk/io.h"
+#include <arch/x86_64/gdt.h>
+#include <arch/x86_64/tss.h>
+#include <drivers/drive/drive.h>
+#include <fs/fs.h>
+#include <gk/io.h>
 #include <drivers/acpi/acpi-driver.h>
 #include <drivers/clock/lapic.h>
 #include <drivers/ps2.h>
@@ -22,6 +22,7 @@
 #include <drivers/pci.h>
 #include <fs/types/devfs.h>
 #include <sys/errno.h>
+#include <sys/math.h>
 #ifdef DEBUG
 #   ifdef ACPI_ENABLED
 #       include <drivers/acpi/acpi.h>
@@ -69,8 +70,7 @@ __attribute__((section(".text.entry"))) void _entry(u64 mbi) {
         u64 region_start = (u64)get_heap_addr();
         u64 region_end   = region_start + get_heap_length();
         u64 heap_start   = region_start + 0x100000;
-        if (heap_start < pmm_reserved_end())
-            heap_start = pmm_reserved_end();
+        heap_start = clamp(heap_start, heap_start, pmm_reserved_end());
         // Multiboot tags (ACPI, bootloader name...) are still referenced later on
         u64 mbi_end = mbi + *(u32*)mbi;
         if (mbi < heap_start + KERNEL_HEAP_MAX && mbi_end > heap_start)
@@ -124,7 +124,7 @@ __attribute__((section(".text.entry"))) void _entry(u64 mbi) {
         #endif
     } else {
         sti(); // The APIC path enables interrupts once the LAPIC/IOAPIC are ready
-        // pit_timer_wait_ms() (IDE, e1000...) spins forever if the PIT isn't running
+        // sleep() (IDE, e1000...) spins forever if the PIT isn't running
         start_pit_timer(PITHZ);
     }
 

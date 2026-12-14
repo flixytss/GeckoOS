@@ -5,7 +5,7 @@
 #include <net/icmp.h>
 #include <net/udp.h>
 #include <drivers/e1000.h>
-#include <drivers/clock/pit.h>
+#include <drivers/clock/clock.h>
 #include <sys/std.h>
 
 u16 ip_checksum(void *data, u16 len) {
@@ -61,8 +61,8 @@ void ip_send(u32 dst_ip, u8 protocol, const void *payload, u16 payload_len) {
         arp_request(next_hop);
 
         // Pump inbound frames for up to ~400ms waiting for the ARP reply
-        u64 start = pit_timer;
-        while (pit_timer - start < 400 * PITHZ / 1000) {
+        u64 start = clock_get_count();
+        while (clock_get_count() - start < 400 * clock_get_freq() / 1000) {
             u8 rx_buf[2048];
             u16 rx_len;
             while (e1000_receive(rx_buf, &rx_len) == 0)
@@ -71,7 +71,7 @@ void ip_send(u32 dst_ip, u8 protocol, const void *payload, u16 payload_len) {
                 net_send_frame(dst_mac, ETHER_TYPE_IPV4, tx_buf, sizeof(ip_header_t) + payload_len);
                 return;
             }
-            pit_timer_wait_ms(10);
+            sleep(10);
         }
     }
 }

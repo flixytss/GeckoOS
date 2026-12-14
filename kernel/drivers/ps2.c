@@ -1,5 +1,5 @@
 #include <drivers/ps2.h>
-#include <drivers/clock/pit.h>
+#include <drivers/clock/clock.h>
 #include <gk/io.h>
 #include <stdbool.h>
 #include <sys/types.h>
@@ -86,8 +86,8 @@ void enable_ps2_devices() {
 
 bool ps2_wait(bool type) { // true when the controller is ready, false on timeout
     int timeout = 500;
-    if (!type) while (((inb(PS2_CMD_PORT) & 1) != 1) && --timeout) pit_timer_wait_ms(1);
-    else while (((inb(PS2_CMD_PORT) & 2) != 0) && --timeout) pit_timer_wait_ms(1);
+    if (!type) while (((inb(PS2_CMD_PORT) & 1) != 1) && --timeout) sleep(1);
+    else while (((inb(PS2_CMD_PORT) & 2) != 0) && --timeout) sleep(1);
     return timeout;
 }
 

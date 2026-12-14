@@ -4,7 +4,7 @@
 
 #include <sys/types.h>
 #include <partition/partition.h>
-#include <drivers/drives.h>
+#include <drivers/drive/drive.h>
 #include <fs/fs.h>
 
 #define FAT32_SIGNATURE_POS 0x1FE

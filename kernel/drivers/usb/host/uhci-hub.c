@@ -4,7 +4,7 @@
 #include <sys/types.h>
 #include <drivers/usb/host/uhci-hcd.h>
 #include <terminal/printf.h>
-#include <drivers/clock/pit.h>
+#include <drivers/clock/clock.h>
 
 #define PORT_SIZE   0x02
 #define PORT_OFFSET 0x10
@@ -66,17 +66,17 @@ int uhci_reset_port(struct uhci_hcd* uhci, u16 port) {
     data |= PORT_RESET_BIT;
     uhci_writew(uhci, reg, data);
 
-    pit_timer_wait_ms(PORT_RESET_DELAYMS1);
+    sleep(PORT_RESET_DELAYMS1);
 
     data &= ~PORT_RESET_BIT;
     uhci_writew(uhci, reg, data);
 
-    pit_timer_wait_ms(PORT_RESET_DELAYMS2);
+    sleep(PORT_RESET_DELAYMS2);
 
     data |= (PORT_ENABLE_BIT | PORT_ENABLE_RWC_BIT);
     uhci_writew(uhci, reg, data);
 
-    while (!(uhci_readw(uhci, reg) & PORT_ENABLE_BIT) && --timeout) pit_timer_wait_ms(1);
+    while (!(uhci_readw(uhci, reg) & PORT_ENABLE_BIT) && --timeout) sleep(1);
     if (!timeout) {
         #ifdef DEBUG
             dprintf("uhci port failed to reset\n");
@@ -88,7 +88,7 @@ int uhci_reset_port(struct uhci_hcd* uhci, u16 port) {
 
 /*
     Software commands for UHCI ports.
-    Returns -errno if an error happened, 0 if not.    
+    Returns -errno if an error happened, 0 if not.
 */
 int uhci_hub_control(struct uhci_hcd* uhci, u16 typerq, u16 wvalue, u16 windex, char* buf, u16 wlength) {
     if (windex == 0)
@@ -115,7 +115,7 @@ int uhci_hub_control(struct uhci_hcd* uhci, u16 typerq, u16 wvalue, u16 windex, 
                 rPortChange |= USBPORT_STAT_C_PORT_ENABLE;
             if (status & USBPORT_C_OCC)
                 rPortChange |= USBPORT_STAT_C_PORT_OVER_CURRENT;
-            
+
             // Status bits
             rPortStatus = USBPORT_STAT_POWER;
             if (status & USBPORT_CCS)
@@ -137,7 +137,7 @@ int uhci_hub_control(struct uhci_hcd* uhci, u16 typerq, u16 wvalue, u16 windex, 
                 if (rPortChange)
                     dprintf("uhci hub status; {status: %x, change: %x}\n", rPortStatus, rPortChange);
             #endif
-                
+
             #ifdef CAUTIOUS
                 if (!buf)
                     return -EINVAL;

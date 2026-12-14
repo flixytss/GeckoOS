@@ -1,9 +1,6 @@
 #include <drivers/clock/lapic.h>
-#include <drivers/drives.h>
-#include <drivers/hid/keyboard.h>
-#include <drivers/hid/keyboard_scancode.h>
-#include <drivers/input.h>
-#include <drivers/clock/pit.h>
+#include <drivers/drive/drive.h>
+#include <drivers/clock/clock.h>
 #include <drivers/usb.h>
 #include <fs/vfs.h>
 #include <scheduler/process.h>
@@ -263,12 +260,12 @@ static void cmd_help(char *args, u8 color) {
             printf("\n[Space: next page  Enter: exit]  Page %d/%d\n", page + 1, pages);
 
         while (1) {
-            scancode_t sc = get_scancode();
+            scancode_t sc = ps2_kb_wfi();
             if (sc & 0x80) continue;
             if (sc == 0) continue;
-            if ((sc == ENTER_SC) || (sc == KEY_ENTER)) return;
+            if (sc == ENTER_SC) return;
             if (pages <= 1) return;   /* single page: any key exits */
-            if ((sc == SPACE_SC) || (sc == KEY_SPACE)) {
+            if (sc == SPACE_SC) {
                 page = (page + 1) % pages;
                 break;
             }
@@ -354,7 +351,7 @@ static void cmd_chars(char *args, u8 color) {
 static void cmd_sleep5(char *args, u8 color) {
     (void)args;
     printf("Sleeping for 5 seconds...\n");
-    pit_timer_wait_ms(PITHZ * 5);
+    sleep(clock_get_freq() * 5);
     printf("Done!\n");
 }
 
@@ -368,7 +365,7 @@ static void cmd_reboot(char *args, u8 color) {
 static void cmd_print_ticks(char *args, u8 color) {
     (void)args;
     printf("Lapic tick: %llu\n", lapic_timer_tick);
-    printf("PIT tick: %llu\n", pit_timer);
+    printf("PIT tick: %llu\n", clock_get_count());
 }
 
 static void cmd_fsmount(char *args, u8 color) {
@@ -640,8 +637,8 @@ static void cmd_write(char *args, u8 color) {
 
 static void cmd_uptime(char *args, u8 color) {
     (void)args;
-    u32 ticks = pit_timer;
-    u32 seconds = ticks / PITHZ;
+    u32 ticks = clock_get_count();
+    u32 seconds = ticks / clock_get_freq();
     u32 minutes = seconds / 60;
     u32 hours   = minutes / 60;
     seconds %= 60;
@@ -830,8 +827,8 @@ static void cmd_ping(char *args, u8 color) {
 
 // Pumps inbound packets until a reply to the outstanding UDP request arrives or the timeout elapses
 static int udp_wait_reply(udp_reply_t *reply) {
-    u64 start = pit_timer;
-    while (pit_timer - start < (u64)UDP_REPLY_TIMEOUT_MS * PITHZ / 1000) {
+    u64 start = clock_get_count();
+    while (clock_get_count() - start < (u64)UDP_REPLY_TIMEOUT_MS * clock_get_freq() / 1000) {
         process_rx_packets();
         if (udp_request_try_reply(reply) == 0)
             return 1;
@@ -1272,7 +1269,7 @@ static void cmd_show_usb_info(char *_, u8 color) {
         printf("  USB Configuration interfaces num: %d\n", config.bNumInterfaces);
         printf("  USB Configuration max power: %dmA\n", config.bMaxPower / 2);
 
-        hid_kbd_init(&usb_devices[i]); // TODO: Add compatibility to other type of devices
+        // hid_kbd_init(&usb_devices[i]); // TODO: Add compatibility to other type of devices
     }
 }
 

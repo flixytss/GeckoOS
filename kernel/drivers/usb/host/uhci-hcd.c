@@ -5,9 +5,8 @@
 */
 
 #include <drivers/usb/host/uhci-hcd.h>
-#include <drivers/interfaces/uhci.h>
 #include <drivers/pci.h>
-#include <drivers/clock/pit.h>
+#include <drivers/clock/clock.h>
 #include <drivers/usb/hcd.h>
 #include <drivers/usb/host/uhci-hub.h>
 #include <drivers/usb/usb-hub.h>
@@ -40,7 +39,7 @@ void uhci_writel(const struct uhci_hcd *hcd, u16 offset, u32 data) {
 
 void uhci_generic_reset_hc(struct uhci_hcd *uhci) {
     uhci_writew(uhci, USBCMD, CMD_HCRESET);
-    pit_timer_wait_ms(15);
+    sleep(15);
 
     if (uhci_readw(uhci, USBCMD) & CMD_HCRESET)
         pretty_printf("dev didn't restarted\n")
@@ -78,7 +77,7 @@ static void suspend_rh(struct uhci_hcd* hcd, enum uhci_rh_state new_state) {
     uhci_writew(hcd, USBINTR, int_en);
     uhci_writew(hcd, USBCMD, egsm_en | CMD_CF);
 
-    pit_timer_wait_ms(25);
+    sleep(25);
 
     if (!(uhci_readw(hcd, USBSTS) & STS_HCHALT)) {
         hcd->rh_state = UHCI_RH_SUSPENDED;
@@ -93,10 +92,10 @@ static void wakeup_rh(struct uhci_hcd* hcd) {
 
         hcd->rh_state = UHCI_RH_RESUMING;
         uhci_writew(hcd, USBCMD, CMD_FGR | CMD_CF | egsm);
-        pit_timer_wait_ms(20);
+        sleep(20);
 
         uhci_writew(hcd, USBCMD, CMD_CF);
-        pit_timer_wait_ms(4);
+        sleep(4);
 
         if (uhci_readw(hcd, USBCMD) & CMD_FGR)
             pretty_printf("the uhci controller dosen't want to sleep yet")

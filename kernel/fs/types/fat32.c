@@ -13,7 +13,7 @@
 #include <colors.h>
 #include <partition/partition.h>
 #include <fs/fs.h>
-#include <drivers/drives.h>
+#include <drivers/drive/drive.h>
 #include <sys/types.h>
 #include <sys/errno.h>
 
