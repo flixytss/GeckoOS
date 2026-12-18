@@ -27,7 +27,7 @@
 #   ifdef ACPI_ENABLED
 #       include <drivers/acpi/acpi.h>
 #   endif
-    #include <drivers/serial.h>
+#   include <drivers/serial.h>
 #endif
 
 #define GECKO_VERSION "26.03"
@@ -226,6 +226,8 @@ void kmain() {
     // Create /dev in the main filesystem and mount devfs there
     vfs_mkdir_path("/dev");
     vfs_mount("/dev", devfs);
+
+    printf("Filesystem mounted with %s:%s\n", drive->sysname, partition->sysname);
 
 loop:
     printf("\n");
