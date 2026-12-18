@@ -1,5 +1,5 @@
-#include "drivers/drives.h"
-#include "fs/fs.h"
+#include <drivers/drives.h>
+#include <fs/fs.h>
 #include <drivers/acpi/acpi-driver.h>
 #include <drivers/clock/lapic.h>
 #include <drivers/ps2.h>

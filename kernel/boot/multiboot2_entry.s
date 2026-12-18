@@ -5,6 +5,9 @@ MULTIBOOT2_ARCH     equ 0
 HEADER_LENGTH       equ (mb2_header_end - mb2_header_start)
 HEADER_CHECKSUM     equ -(MULTIBOOT2_MAGIC + MULTIBOOT2_ARCH + HEADER_LENGTH)
 
+DISPLAY_WIDTH       equ 1024
+DISPLAY_HEIGHT      equ 768
+
 section .multiboot2_header
 align 8
 mb2_header_start:
@@ -17,8 +20,8 @@ align 8
     dw 5                          ; type = MULTIBOOT2_HEADER_TAG_FRAMEBUFFER
     dw 0                          ; flags = 0 (optional)
     dd 20                         ; size
-    dd 1024                       ; width
-    dd 768                        ; height
+    dd DISPLAY_WIDTH              ; width
+    dd DISPLAY_HEIGHT             ; height
     dd 32                         ; depth (bpp)
 align 8
     ; End tag
@@ -112,7 +115,7 @@ multiboot2_entry:
     or  eax, 0x3
     mov [pdpt_table_lo], eax
 
-    ; PDPT_HI[510] --> pd_table 
+    ; PDPT_HI[510] --> pd_table
     mov eax, pd_table
     or  eax, 0x3
     mov dword [pdpt_table_hi + 510*8], eax
