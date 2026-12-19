@@ -106,6 +106,7 @@ static Command commands[] = {
     { "runelf",        cmd_runelf        },
     { "cd",            cmd_cd            },
     { "remountdrive",  cmd_remountdrive  },
+    { "lsblk",         cmd_lsblk         },
     // --- network ---
     { "ping",          cmd_ping          },
     { "udpsend",       cmd_udpsend       },
@@ -166,6 +167,7 @@ static const char* help_lines[] = {
     "mounts                  - Show the mount points",
     "cd <path>               - Change directory (or show the current one)",
     "remountdrive <drive>    - Tries to remount a drive (To see the status code)",
+    "lsblk                   - Show every disk and its partitions",
     "",
     "--- Network ---",
     "ping <ip>                   - Ping an IP address (e.g. ping 10.0.2.2)",
@@ -1338,6 +1340,20 @@ static void cmd_remountdrive(char *args, u8 color) {
         printf("Drive mounting failed\n");
 
     printf("Operation status code: %d\n", retval);
+}
+
+static void cmd_lsblk(char *args, u8 color) {
+    struct kdrive* drive;
+
+    for (int i = 0; i < 32; i++) {
+        if (!(drive = get_kdrive(i))) continue;
+
+        printf("%s\n", drive->sysname);
+
+        for (int x = 0; x < drive->partitions.count; x++) {
+            printf("%c%c%s: %llu bytes\n", 0x7F + (x ? 1 : 3), 0x7F+2, drive->partitions.partitions[x].sysname, drive->partitions.partitions[x].size * drive->sector_size);
+        }
+    }
 }
 
 static int streq(unsigned char *a, char *b) {
