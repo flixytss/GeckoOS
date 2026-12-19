@@ -224,6 +224,7 @@ static int load_mbr_parameters(struct kdrive *drive) {
 	drive->partitions.partitions = kmalloc(alloc_size);
 	if (!drive->partitions.partitions)
 		return -ERR_CORRUPT_HEADER;
+	
 	memset(drive->partitions.partitions, 0, alloc_size);
 
 	for (int i = 0; i < MBR_PARTITIONS_COUNT; i++) {
